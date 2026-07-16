@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>영업 역량평가 설계 구조</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FAFAF7; --bg-panel: #FFFFFF; --ink: #191A17; --ink-soft: #52564E; --ink-faint: #8B8F84;
+    --line: #E4E1D6; --accent: #C7361F; --accent-soft: #F4E2DC;
+    --ok: #2F6B4F; --ok-soft: #E1EDE5; --progress: #A9701A; --progress-soft: #F5E9D4;
+    --hold: #6B6F76; --hold-soft: #E9E9E7; --pending: #4C5B87; --pending-soft: #E5E8F1;
+    --purpleA: #6D4FA8; --purpleA-soft: #EDE6F6;
+    --tealB: #1E7A72; --tealB-soft: #DFF0EE;
+    --amberC: #A9701A; --amberC-soft: #F5E9D4;
+    --radius: 3px; --serif: 'Noto Serif KR', serif; --sans: 'Noto Sans KR', -apple-system, sans-serif; --mono: 'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased; }
+  ::selection{background:var(--accent-soft);}
+  a{color:var(--accent); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  .shell{ max-width:1180px; margin:0 auto; display:grid; grid-template-columns:230px minmax(0,1fr); gap:56px; padding:0 32px; }
+  @media (max-width: 900px){ .shell{grid-template-columns:1fr; gap:0; padding:0;} }
+
+  .masthead{ border-bottom:1px solid var(--line); padding:44px 32px 32px; }
+  .masthead-inner{max-width:1180px; margin:0 auto;}
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); display:flex; align-items:center; gap:10px; margin-bottom:18px; }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;}
+  h1{ font-family:var(--serif); font-weight:900; font-size:clamp(28px,4vw,42px); line-height:1.28; margin:0 0 16px; letter-spacing:-.01em; }
+  .masthead p.lede{ font-size:16.5px; color:var(--ink-soft); max-width:680px; margin:0 0 24px; }
+  .meta-row{ display:flex; flex-wrap:wrap; gap:10px 22px; font-family:var(--mono); font-size:12.5px; color:var(--ink-faint); }
+  .meta-row strong{color:var(--ink); font-weight:600;}
+  .link-row{ display:flex; flex-wrap:wrap; gap:10px 20px; margin-top:14px; font-size:13.5px; }
+  .link-row a{ border:1px solid var(--line); padding:6px 12px; border-radius:20px; color:var(--ink-soft); }
+  .link-row a:hover{ background:var(--bg-panel); color:var(--accent); text-decoration:none; }
+
+  nav.toc{ padding-top:48px; position:sticky; top:0; align-self:start; max-height:100vh; overflow-y:auto; }
+  nav.toc .toc-label{ font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:14px; }
+  nav.toc ol{list-style:none; margin:0; padding:0;}
+  nav.toc li{margin-bottom:2px;}
+  nav.toc a{ display:flex; gap:10px; color:var(--ink-soft); font-size:13.5px; padding:7px 8px; border-radius:var(--radius); line-height:1.4; }
+  nav.toc a:hover{background:var(--bg-panel); text-decoration:none; color:var(--ink);}
+  nav.toc a .num{font-family:var(--mono); color:var(--ink-faint); flex-shrink:0;}
+  nav.toc a.active{background:var(--accent-soft); color:var(--accent); font-weight:600;}
+  nav.toc a.active .num{color:var(--accent);}
+  @media (max-width:900px){
+    nav.toc{ position:static; padding:18px 20px; max-height:none; border-bottom:1px solid var(--line); overflow-x:auto; }
+    nav.toc ol{display:flex; gap:4px;} nav.toc li{margin:0;} nav.toc a{white-space:nowrap;}
+  }
+
+  main{padding:48px 0 100px; min-width:0;}
+  section{ padding-bottom:56px; margin-bottom:56px; border-bottom:1px solid var(--line); scroll-margin-top:24px; }
+  section:last-child{border-bottom:none;}
+  .sec-head{ display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+  .sec-num{ font-family:var(--mono); font-size:13px; color:var(--ink-faint); }
+  h2{ font-family:var(--serif); font-weight:700; font-size:24px; margin:0; letter-spacing:-.01em; }
+  h3{ font-family:var(--sans); font-weight:700; font-size:16px; margin:28px 0 10px; }
+  p{margin:0 0 14px; color:var(--ink);}
+  p.muted{color:var(--ink-soft); font-size:14.5px;}
+  ul, ol.plain{margin:0 0 14px; padding-left:20px;}
+  li{margin-bottom:6px;}
+
+  blockquote{ margin:16px 0; padding:12px 18px; border-left:3px solid var(--accent); background:var(--accent-soft); font-size:14.5px; color:var(--ink); border-radius:0 var(--radius) var(--radius) 0; }
+  code, .kbd{ font-family:var(--mono); font-size:.92em; background:var(--hold-soft); padding:1px 6px; border-radius:3px; }
+
+  .callout{ border:1px solid var(--line); background:var(--bg-panel); border-radius:var(--radius); padding:16px 18px; margin:16px 0; }
+  .callout-title{ font-family:var(--mono); font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:8px; }
+
+  .table-wrap{overflow-x:auto; margin:18px 0; border:1px solid var(--line); border-radius:var(--radius);}
+  table{border-collapse:collapse; width:100%; min-width:480px; font-size:13.8px;}
+  thead th{ text-align:left; font-family:var(--mono); font-size:11.3px; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint); background:var(--bg); padding:10px 12px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  tbody td{ padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; color:var(--ink); }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#FCFBF8;}
+  td strong, th strong{color:var(--ink);}
+  .num-cell{font-family:var(--mono); font-weight:600;}
+
+  .row-flag{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+  .flag-danger{background:var(--accent);} .flag-ok{background:var(--ok);} .flag-hold{background:var(--hold);}
+
+  .bar-row{display:flex; align-items:center; gap:12px; margin-bottom:10px;}
+  .bar-label{width:160px; flex-shrink:0; font-size:13.5px; color:var(--ink-soft);}
+  .bar-track{flex:1; height:8px; background:var(--hold-soft); border-radius:4px; overflow:hidden;}
+  .bar-fill{height:100%; background:var(--accent); border-radius:4px;}
+  .bar-value{font-family:var(--mono); font-size:12.5px; color:var(--ink-faint); width:80px; text-align:right; flex-shrink:0;}
+
+  .axis-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:16px 0; }
+  @media (max-width:800px){ .axis-grid{grid-template-columns:repeat(2,1fr);} }
+  .axis-card{ border:1px solid var(--line); border-radius:var(--radius); padding:14px; background:var(--bg-panel); text-align:center; }
+  .axis-card .axis-no{ font-family:var(--mono); font-size:20px; font-weight:700; color:var(--accent); }
+  .axis-card .axis-name{ font-size:13px; font-weight:700; margin:6px 0 4px; }
+  .axis-card .axis-desc{ font-size:12px; color:var(--ink-faint); line-height:1.4; }
+
+  .example-box{ border:1px dashed var(--line); border-radius:var(--radius); padding:16px 18px; margin:14px 0; background:#FCFBF8; font-size:14.5px; }
+  .example-box .ex-label{ font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint); margin-bottom:8px; }
+
+  .split-explainer{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:18px 0; }
+  @media (max-width:700px){ .split-explainer{grid-template-columns:1fr;} }
+  .split-card{ border-radius:var(--radius); padding:20px; }
+  .split-card.cluster{ background:var(--tealB-soft); border:1px solid var(--tealB); }
+  .split-card.tier{ background:var(--purpleA-soft); border:1px solid var(--purpleA); }
+  .split-card h4{ margin:0 0 8px; font-family:var(--mono); font-size:13px; letter-spacing:.03em; }
+  .split-card.cluster h4{ color:var(--tealB); }
+  .split-card.tier h4{ color:var(--purpleA); }
+  .split-card p{ font-size:14px; margin-bottom:0; }
+
+  .cluster-card{ border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; margin-bottom:12px; background:var(--bg-panel); }
+  .cluster-card h4{ margin:0 0 6px; font-family:var(--mono); font-size:13px; letter-spacing:.03em; }
+  .cluster-card.a h4{ color:var(--tealB); } .cluster-card.b h4{ color:var(--purpleA); } .cluster-card.c h4{ color:var(--amberC); }
+  .cluster-card p{ font-size:14px; margin-bottom:6px; }
+  .cluster-card .teams{ font-size:13px; color:var(--ink-faint); }
+
+  .tier-card{ border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; margin-bottom:12px; background:var(--bg-panel); }
+  .tier-card h4{ margin:0 0 6px; font-family:var(--mono); font-size:13px; letter-spacing:.04em; color:var(--accent); }
+  .tier-card p{font-size:14.5px; margin-bottom:6px;}
+
+  .bank-link{ display:flex; align-items:center; justify-content:space-between; gap:16px; border:1px solid var(--line); border-radius:8px; padding:22px 26px; margin-top:8px; background:var(--bg-panel); }
+  .bank-link .bl-text{ font-size:15px; }
+  .bank-link .bl-text strong{ display:block; font-family:var(--serif); font-size:19px; margin-bottom:4px; }
+  .bank-link .bl-arrow{ font-family:var(--mono); font-size:22px; color:var(--accent); flex-shrink:0; }
+
+  footer{ max-width:1180px; margin:0 auto; padding:32px; border-top:1px solid var(--line); font-family:var(--mono); font-size:12px; color:var(--ink-faint); text-align:center; }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="eyebrow"><span class="dot"></span>정부사업팀</div>
+    <h1>영업 역량평가 설계 구조</h1>
+    <p class="lede">
+      영업 실무자가 고객 응대 현장에서 정확한 정보로 제품을 설명할 수 있는지 확인하고, 부족한 부분을
+      후속 교육으로 연계하기 위한 역량평가 설계안입니다.
+    </p>
+    <div class="meta-row">
+      <span><strong>대상 1차 시행</strong> 세일즈본부</span>
+      <span><strong>문항 수</strong> 24문항</span>
+      <span><strong>응시 기간</strong> 5영업일 자유 응시</span>
+      <span><strong>재응시</strong> 1회 한정</span>
+    </div>
+    <div class="link-row">
+      <a href="https://t-order-glossary.vercel.app/v2.html" target="_blank" rel="noopener">↗ 용어집·시험 플랫폼 (응시자·관리자)</a>
+      <a href="https://evaluation-dashboard-ebon.vercel.app/" target="_blank" rel="noopener">↗ 평가 관리 대시보드 (관리자 전용)</a>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="toc" aria-label="목차">
+    <div class="toc-label">Contents</div>
+    <ol id="toc-list">
+      <li><a href="#s01"><span class="num">01</span>시험의 목적</a></li>
+      <li><a href="#s02"><span class="num">02</span>설계 전제</a></li>
+      <li><a href="#s03"><span class="num">03</span>합격기준·과락·재응시</a></li>
+      <li><a href="#s04"><span class="num">04</span>1회차 MVP 범위</a></li>
+      <li><a href="#s05"><span class="num">05</span>플랫폼 구조 · 응시 방식</a></li>
+      <li><a href="#s06"><span class="num">06</span>문항 수 · 유형 배분</a></li>
+      <li><a href="#s07"><span class="num">07</span>채점 자동화 방안</a></li>
+      <li><a href="#s08"><span class="num">08</span>클러스터 · 티어 체계</a></li>
+      <li><a href="#s09"><span class="num">09</span>5대 역량 축</a></li>
+      <li><a href="#s10"><span class="num">10</span>변경관리 페어 구조</a></li>
+      <li><a href="#s11"><span class="num">11</span>확신도 지표 정의</a></li>
+      <li><a href="#s12"><span class="num">12</span>유형×영역 교차표</a></li>
+      <li><a href="#s13"><span class="num">13</span>앵커 문항</a></li>
+      <li><a href="#s14"><span class="num">14</span>부서별 현황</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <section id="s01">
+      <div class="sec-head"><span class="sec-num">01</span><h2>시험의 목적</h2></div>
+      <p>이 시험의 목적은 지식 진단이 아니라, <strong>영업 실무자가 고객 최전선에서 정확한 정보로
+      기능을 피칭·응대할 수 있는지 확인하고, 부족한 부분을 후속 교육으로 연계</strong>하는 것입니다.
+      최종적으로는 고객 응대 오류로 발생하는 CS 리소스 낭비와 고객 이탈을 줄이는 데 목적이 있습니다.</p>
+      <blockquote>
+        핵심 기능 배포 후 실무진의 인지도 부족으로 고객 응대 혼선 및 오류가 발생할 수 있어, 고객 최전선에서
+        기능 설명 미숙으로 인한 후속 리소스(CS 비용 등) 낭비를 사전에 방지하는 것이 이 평가의 출발점입니다.
+      </blockquote>
+    </section>
+
+    <section id="s02">
+      <div class="sec-head"><span class="sec-num">02</span><h2>설계 전제</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:60px">순위</th><th>전제</th><th>의미</th></tr></thead>
+          <tbody>
+            <tr><td class="num-cell">1</td><td><strong>현장 대응력</strong></td><td>실제 고객 상황에서 정확히 설명 가능한가</td></tr>
+            <tr><td class="num-cell">2</td><td><strong>응답 신뢰도</strong></td><td>참여자가 왜곡 없이 실제 지식대로 답했는가</td></tr>
+            <tr><td class="num-cell">3</td><td><strong>운영 효율 · 깊이 제한</strong></td><td>제작·채점·반복 실시 부담이 감당 가능한가(자동 채점 포함)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">출제 범위는 <strong>① 기본 IT 용어 → ② 회사 공통 용어·주요 기능 → ③ 최근 배포 업데이트</strong>
+      3계층으로 단계화하며, 1회차는 그중 ①·②만 다룹니다.</p>
+    </section>
+
+    <section id="s03">
+      <div class="sec-head"><span class="sec-num">03</span><h2>합격기준 · 과락 · 재응시</h2></div>
+      <p>팀마다 시험을 보는 이유가 다르므로 팀별로 별도 정의합니다. 세일즈본부는
+      &ldquo;상담 시 고객에게 최신·정확한 정보를 전달할 수 있는가&rdquo;가 목적이므로 아래는 그 목적에서
+      역산한 것입니다.</p>
+
+      <h3>합격선</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>기준</th><th>제안 값</th><th>왜 이 기준인가</th></tr></thead>
+          <tbody>
+            <tr><td>전체 정답률</td><td>75% 이상</td><td>일반적인 합격선. 팀 협의로 조정 가능</td></tr>
+            <tr><td>Tier 0(전사 공통) 정답률 — 과락선</td><td>90% 미만이면 과락</td><td>전사 공통 기초를 틀리면 다른 영역 점수로 상쇄되면 안 됨</td></tr>
+            <tr><td>변경관리 페어 &ldquo;맞음+틀림&rdquo; 패턴</td><td>발생 시 위험군 자동 플래그</td><td>합격 여부와 무관하게 반드시 재교육 대상으로 표시</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>재응시</h3>
+      <p><strong>재응시는 1회로 제한합니다.</strong> 첫 응시 후 오답률이 높았던 문항에 한해 정답 자체가
+      아니라 <strong>관련 용어·개념을 학습할 수 있는 링크(용어집·가이드 페이지)</strong>를 제공해, 재응시 전
+      스스로 보완할 수 있게 합니다. 합격/불합격 판정과 위험군 플래그까지가 이 시스템의 역할이며, 그 이후
+      조치는 각 조직장의 재량 영역입니다.</p>
+    </section>
+
+    <section id="s04">
+      <div class="sec-head"><span class="sec-num">04</span><h2>1회차 MVP 범위</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>영역</th><th>1회차</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td><span class="row-flag flag-ok"></span><strong>기본 IT 용어</strong></td><td>포함</td><td>비개발자용 학습자료(알기쉬운 IT Session 1·2) 기반 — t'order 가이드 사이트에 게시</td></tr>
+            <tr><td><span class="row-flag flag-ok"></span><strong>POS 자동연동</strong></td><td>포함</td><td>채널플랫폼 용어집 기반</td></tr>
+            <tr><td><span class="row-flag flag-ok"></span><strong>티오더 AI</strong></td><td>포함</td><td></td></tr>
+            <tr><td><span class="row-flag flag-hold"></span><strong>신규 업데이트 기능</strong></td><td>제외</td><td>정기 시행 전제 — 2회차부터 포함</td></tr>
+            <tr><td><span class="row-flag flag-hold"></span><strong>어드민</strong></td><td>제외</td><td>2회차 이후 확장 후보</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s05">
+      <div class="sec-head"><span class="sec-num">05</span><h2>플랫폼 구조 · 응시 방식</h2></div>
+      <h3>플랫폼 2종</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>플랫폼</th><th>대상</th><th>역할</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://t-order-glossary.vercel.app/v2.html" target="_blank" rel="noopener">t'order 가이드</a></td><td>응시자 + 관리자</td><td>용어집 · POS 안내 · 가이드 · 시험범위 · 공지 · <strong>응시까지 한 곳에서</strong></td></tr>
+            <tr><td><a href="https://evaluation-dashboard-ebon.vercel.app/" target="_blank" rel="noopener">평가 관리 대시보드</a></td><td>관리자 전용</td><td>성적 정보, 구성원 관리, 확신도 지표, 문항별 축·클러스터·티어 태깅 열람</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>시험범위 공개 시점</h3>
+      <p><strong>시험범위는 응시 시작 1주일 전에만 공개</strong>합니다. 용어집·POS·가이드는 평소에도 전 범위가
+      열려 있어, 시험 범위만 벼락치기하는 게 아니라 평소에 전체를 공부하는 습관을 유도합니다.</p>
+
+      <h3>응시 방식 — 자유 응시 + 안전장치</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>항목</th><th>내용</th><th>이유</th></tr></thead>
+          <tbody>
+            <tr><td>응시 기간</td><td><strong>5영업일</strong></td><td>상시 외근 조직 특성상 동시 응시가 비현실적 — 현장 일정과 충돌 최소화</td></tr>
+            <tr><td>보기 순서</td><td>응시자마다 랜덤 셔플</td><td>"몇 번이 정답" 식 답 공유 무력화</td></tr>
+            <tr><td>결과 공개</td><td>응시 기간 종료 후 일괄 공개</td><td>먼저 본 사람도 정오답을 몰라 자신 있게 답을 퍼뜨리기 어려움</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s06">
+      <div class="sec-head"><span class="sec-num">06</span><h2>문항 수 · 유형 배분</h2></div>
+      <p><strong>총 24문항</strong>이며, OX 유형 없이 객관식·단답형·서술형으로 구성합니다.</p>
+      <div class="bar-row"><span class="bar-label">객관식</span><div class="bar-track"><div class="bar-fill" style="width:75%"></div></div><span class="bar-value">18 · 75%</span></div>
+      <div class="bar-row"><span class="bar-label">단답형</span><div class="bar-track"><div class="bar-fill" style="width:17%"></div></div><span class="bar-value">4 · 17%</span></div>
+      <div class="bar-row"><span class="bar-label">서술형</span><div class="bar-track"><div class="bar-fill" style="width:8%"></div></div><span class="bar-value">2 · 8%</span></div>
+    </section>
+
+    <section id="s07">
+      <div class="sec-head"><span class="sec-num">07</span><h2>채점 자동화 방안</h2></div>
+
+      <h3>단답형 — 사실상 완전 자동화 가능</h3>
+      <ul>
+        <li>입력값 정규화(공백·대소문자·특수문자 제거) 후 <strong>허용 정답 세트</strong>와 매칭</li>
+        <li>용어집의 오용어 목록을 그대로 &ldquo;이 표현이면 오답&rdquo; 룰로 재사용</li>
+        <li>편집거리 기반 유사도 매칭으로 오탈자 허용</li>
+        <li>허용 세트에 없는 답만 예외 큐로 모아 사람이 확인</li>
+      </ul>
+
+      <h3>서술형 — 3단계 필터</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>단계</th><th>방식</th><th>처리 비중</th></tr></thead>
+          <tbody>
+            <tr><td>1차 필터</td><td>필수 핵심 키워드/개념 2~3개 포함 여부로 자동 채점</td><td>명확한 응답 대다수</td></tr>
+            <tr><td>2차 필터</td><td>키워드 일부만 포함된 애매한 응답은 의미 유사도(LLM 보조) 채점</td><td>애매한 소수</td></tr>
+            <tr><td>사람 검토</td><td>위 두 단계에서도 애매하게 남은 것만 최종 확인</td><td>전체의 일부만</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="font-size:13px">cf. 완전 자동화가 꼭 필요해지면, 서술형을 &ldquo;위 변경의 이유로
+      타당한 것을 모두 고르시오&rdquo; 식의 <strong>근거 다중 선택형</strong>으로 바꾸는 대안도 있습니다.
+      다만 &ldquo;본인 말로 설명&rdquo;하는 현장 대응력 시뮬레이션 효과는 줄어듭니다.</p>
+    </section>
+
+    <section id="s08">
+      <div class="sec-head"><span class="sec-num">08</span><h2>클러스터 · 티어 체계</h2></div>
+
+      <h3>왜 두 개로 나누는가</h3>
+      <p>이 시험은 세일즈본부에서 시작하지만, 티오더 전사로 확대될 수 있는 구조를 전제로 설계돼 있습니다.
+      그래서 <strong>&ldquo;조직을 나누는 기준&rdquo;</strong>과 <strong>&ldquo;문항을 나누는 기준&rdquo;</strong>이
+      따로 필요합니다. 이 둘을 하나로 뭉뚱그리면, 새 부서가 시험을 볼 때마다 문항을 처음부터 다시 설계해야 합니다.</p>
+
+      <div class="split-explainer">
+        <div class="split-card cluster">
+          <h4>CLUSTER — 조직을 나누는 기준</h4>
+          <p>그 팀이 <strong>고객·시스템과 어떤 관계</strong>인지로 조직을 3그룹으로 나눔.
+          조직도가 바뀌지 않는 한 고정됨.</p>
+        </div>
+        <div class="split-card tier">
+          <h4>TIER — 문항을 나누는 기준</h4>
+          <p>그 문항을 <strong>몇 개 조직이 공유해서 봐야 하는지</strong>로 문항 하나하나에 붙이는 태그.
+          시험을 설계할 때마다 정함.</p>
+        </div>
+      </div>
+      <p class="muted">클러스터는 티어를 정하기 위한 <strong>중간 도구</strong>입니다 — 같은 클러스터에 속한
+      문항은 다른 팀에도 재사용 가능하다고 판단하는 근거가 됩니다.</p>
+
+      <div class="example-box">
+        <div class="ex-label">나눠서 실제로 무엇이 달라지는가</div>
+        <p style="margin-bottom:6px"><strong>나누지 않았을 때</strong> — 세일즈본부 시험 문항 24개를 처음부터
+        다 만듦 → 나중에 CX실도 시험을 보게 되면 또 처음부터 다 만듦 → 팀마다 출제 기준이 달라지고 중복 작업 발생</p>
+        <p style="margin-bottom:0"><strong>나눴을 때</strong> — 세일즈본부 시험을 만들 때 Tier 0·1 문항(클러스터 A
+        공통)을 표시해두면, CX실도 같은 클러스터 A이므로 그 Tier 0·1 문항을 그대로 재사용하고 <strong>Tier 2(그
+        팀만의 문항)만 새로 만들면 됨</strong></p>
+      </div>
+
+      <h3>클러스터 정의</h3>
+      <div class="cluster-card a">
+        <h4>CLUSTER A — 대고객 접점군</h4>
+        <p>고객(사장님)과 직접 소통하거나 현장 접점을 가짐. 이 평가의 1차 대상.</p>
+        <p class="teams">세일즈본부 전체(그로스세일즈실·채널세일즈실·리텐션팀·Sales Enablement팀·제휴사업팀),
+        운영본부 &gt; CX실(IT서비스팀·고객경험팀·분쟁조정팀), 운영본부 &gt; 현장운영실(외부협력팀·현장지원팀)</p>
+      </div>
+      <div class="cluster-card b">
+        <h4>CLUSTER B — 제품 개발·공급군</h4>
+        <p>제품·시스템을 만들거나 하드웨어를 공급·운영. 고객을 직접 상대하지 않음.</p>
+        <p class="teams">R&D그룹(DevOps Chapter, QA Chapter, AI Platform Tribe 산하 Product Growth·BackEnd·FrontEnd·Android Chapter),
+        제품공급운영본부(제품운영팀, 구매운영팀, 물류운영팀)</p>
+      </div>
+      <div class="cluster-card c">
+        <h4>CLUSTER C — 경영지원·백오피스군</h4>
+        <p>대내 행정·지원·관리. 이 평가와 무관, Tier 0(전사 공통)만 해당.</p>
+        <p class="teams">경영진, 경영기획실, 경영지원본부, HR본부, 재무본부, 그로스본부, 광고사업실, CEO/COO 직속</p>
+      </div>
+
+      <h3>티어 정의</h3>
+      <div class="tier-card">
+        <h4>TIER 0 — 전사 공통</h4>
+        <p>클러스터 무관, 용어집상 <code>전사 직원</code> 태그 + 오용어(❌) 컬럼이 있는 항목.</p>
+      </div>
+      <div class="tier-card">
+        <h4>TIER 1 — 클러스터 공통</h4>
+        <p>클러스터 A 소속 팀이라면 어디든 재사용 — 고객에게 직접 설명해야 하는 제품·기능명 위주.</p>
+      </div>
+      <div class="tier-card">
+        <h4>TIER 2 — 팀별 커스텀</h4>
+        <p>같은 클러스터 A 안에서도 그 팀만 쓰는 도구·프로세스 (예: 세일즈포스는 채널세일즈팀만).</p>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">1회차 vs 2회차 이후</div>
+        <p style="margin-bottom:0">1회차는 <strong>세일즈본부 전체를 하나의 Tier 2 단위</strong>로 시작하고,
+        <strong>2회차부터 실 단위(채널세일즈실/그로스세일즈실 등)로 세분화</strong>합니다.</p>
+      </div>
+    </section>
+
+    <section id="s09">
+      <div class="sec-head"><span class="sec-num">09</span><h2>5대 역량 축</h2></div>
+      <p>모든 문항은 아래 5개 축 중 하나(또는 복수)에 태깅됩니다. <strong>응시자에게는 노출하지 않고 관리자
+      화면에서만 확인</strong>합니다.</p>
+      <div class="axis-grid">
+        <div class="axis-card"><div class="axis-no">1</div><div class="axis-name">프로덕트 및 기능 이해</div><div class="axis-desc">기본적인 제품 구조·기능을 알고 있는가</div></div>
+        <div class="axis-card"><div class="axis-no">2</div><div class="axis-name">사내 기준·용어·워딩 내부 싱크</div><div class="axis-desc">팀마다 다르게 부르지 않고 공식 기준으로 통일되어 있는가</div></div>
+        <div class="axis-card"><div class="axis-no">3</div><div class="axis-name">고객 설명 가능성</div><div class="axis-desc">이해한 내용을 실제로 고객에게 설명할 수 있는가</div></div>
+        <div class="axis-card"><div class="axis-no">4</div><div class="axis-name">최신 업데이트 숙지</div><div class="axis-desc">예전 정보가 아니라 최신 기준으로 이야기하는가</div></div>
+        <div class="axis-card"><div class="axis-no">5</div><div class="axis-name">필수사항 누락 방지</div><div class="axis-desc">반드시 알아야 할 필수 항목을 놓치지 않는가</div></div>
+      </div>
+    </section>
+
+    <section id="s10">
+      <div class="sec-head"><span class="sec-num">10</span><h2>변경관리 페어 구조</h2></div>
+      <p>&ldquo;변경 사실을 아는 것&rdquo;과 &ldquo;왜 바뀌었는지 아는 것&rdquo;은 따로 두면 확인할 수 없어,
+      같은 변경 건에 대해 인지 문항(객관식)과 원인 문항(서술형)을 세트로 배치하는 구조입니다.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>인지</th><th>원인</th><th>해석</th></tr></thead>
+          <tbody>
+            <tr><td><span class="row-flag flag-ok"></span>맞음</td><td><span class="row-flag flag-ok"></span>맞음</td><td>완전 이해 — 현장에서 피칭 가능</td></tr>
+            <tr><td><span class="row-flag flag-danger"></span><strong>맞음</strong></td><td><span class="row-flag flag-danger"></span><strong>틀림</strong></td><td><strong>가장 위험한 패턴</strong> — 고객이 &ldquo;왜요?&rdquo;라고 물으면 대응 실패</td></tr>
+            <tr><td><span class="row-flag flag-hold"></span>틀림</td><td><span class="row-flag flag-hold"></span>틀림</td><td>아예 모름 — 교육 우선순위 최상위</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>이 문항 유형은 신규 업데이트 기능이 있을 때 정식으로 출제됩니다.</strong> 1회차는 신규 업데이트
+      기능이 범위에 없어 페어를 엄격하게 적용하지 않고, 서술형 문항은 일반적인 이유 설명형으로 운영합니다.
+      1회차에 서술형을 유지하는 이유는 응시자가 이 시험 형식 자체에 먼저 익숙해지도록 하기 위함이며,
+      <strong>2회차부터는 서술형에서 변경관리 페어(인지+원인 세트)를 정식으로 출제</strong>합니다.</p>
+    </section>
+
+    <section id="s11">
+      <div class="sec-head"><span class="sec-num">11</span><h2>확신도 지표 정의</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>지표</th><th>측정값</th><th>1회차 임시 기준</th><th>2회차 이후</th></tr></thead>
+          <tbody>
+            <tr><td>응답 소요시간</td><td>문항 노출~제출 초</td><td>중앙값 대비 50%↓=빠름 / 150%↑=오래걸림</td><td>전체 분포 백분위 기준</td></tr>
+            <tr><td>답 변경 횟수</td><td>제출 전 변경 횟수</td><td>0=망설임없음 / 1=약간망설임 / 2+=확신없음</td><td>동일</td></tr>
+            <tr><td>서술형 작성 시간</td><td>첫 입력~제출 초</td><td>예상 소요시간의 50% 미만=빠른 작성</td><td>동일</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>이 지표 조합으로 각 응답에 <strong>확신있는정답 / 확신있는오답(위험군) / 망설이다 정답 / 망설이다 오답</strong>
+      4개 라벨을 자동 부여합니다.</p>
+
+      <h3>이 지표로 무엇을 할 수 있는가 (활용 예시)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>활용</th><th>내용</th></tr></thead>
+          <tbody>
+            <tr><td>재교육 우선순위 자동 산출</td><td>확신있는오답(위험군) 응답자를 자동으로 리스트업해 재교육 대상 1순위로 표시</td></tr>
+            <tr><td>팀·개인 코칭 방식 분기</td><td>&ldquo;정답인데 소요시간 김&rdquo;(자신감 부족)과 &ldquo;오답인데 소요시간 짧음&rdquo;(위험군)은 코칭 방식이 달라야 함</td></tr>
+            <tr><td>앵커 문항 신뢰도 추이</td><td>같은 개념의 확신도가 회차를 거치며 실제로 올라가는지 추세선으로 확인</td></tr>
+            <tr><td>문항 자체의 품질 검증</td><td>특정 문항에서 확신도가 유독 낮으면 문항이 모호하게 출제됐을 가능성으로 보고 재검토 대상 플래그</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s12">
+      <div class="sec-head"><span class="sec-num">12</span><h2>유형 × 영역 교차표</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>영역</th><th>객관식</th><th>단답형</th><th>서술형</th><th>합계</th></tr></thead>
+          <tbody>
+            <tr><td>기본 IT 용어</td><td class="num-cell">6</td><td class="num-cell">0</td><td class="num-cell">0</td><td class="num-cell"><strong>6</strong></td></tr>
+            <tr><td>POS 자동연동</td><td class="num-cell">6</td><td class="num-cell">2</td><td class="num-cell">1</td><td class="num-cell"><strong>9</strong></td></tr>
+            <tr><td>티오더 AI</td><td class="num-cell">6</td><td class="num-cell">2</td><td class="num-cell">1</td><td class="num-cell"><strong>9</strong></td></tr>
+            <tr><td><strong>합계</strong></td><td class="num-cell"><strong>18</strong></td><td class="num-cell"><strong>4</strong></td><td class="num-cell"><strong>2</strong></td><td class="num-cell"><strong>24</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s13">
+      <div class="sec-head"><span class="sec-num">13</span><h2>앵커 문항</h2></div>
+      <p><strong>24문항 중 4~5개는 회차마다 절대 바꾸지 않는 고정 문항</strong>입니다. 다만 문장을 매번
+      그대로 낼 수는 없으므로, <strong>같은 개념을 매회 다른 워딩으로</strong> 냅니다.</p>
+      <div class="example-box">
+        <div class="ex-label">워딩 변형 예시 — 개념: 오더 태블릿 = 손님용</div>
+        <p style="margin-bottom:6px"><strong>1회차</strong> &ldquo;다음 중 매장 손님이 사용하는 태블릿은?&rdquo;</p>
+        <p style="margin-bottom:6px"><strong>2회차</strong> &ldquo;사장님이 아니라 손님이 주문할 때 쓰는 태블릿의 정식 명칭은?&rdquo;</p>
+        <p style="margin-bottom:0"><strong>3회차</strong> &ldquo;오더 태블릿에 대한 설명으로 옳은 것은?&rdquo;</p>
+      </div>
+      <p class="muted">앵커 후보 풀은 예시 문항 뱅크에서 선정합니다.</p>
+    </section>
+
+    <section id="s14">
+      <div class="sec-head"><span class="sec-num">14</span><h2>부서별 현황</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>부서</th><th>상태</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td><strong>세일즈본부</strong></td><td>1차 시행 확정</td><td></td></tr>
+            <tr><td><strong>운영본부 &gt; CX실 &gt; IT서비스팀</strong></td><td>2회차 확장 후보</td><td>POS별 연동·설치·에러 해결 담당 — POS 자동연동 MVP와 직접 연관</td></tr>
+            <tr><td><strong>운영본부 &gt; CX실 &gt; 분쟁조정팀</strong></td><td>2회차 확장 후보</td><td>계약 조건(할부·위약금 등) 정확한 이해가 핵심 — 축5 비중 높음</td></tr>
+            <tr><td><strong>세일즈본부 &gt; 리텐션팀</strong></td><td>2회차 확장 후보</td><td>재계약 시 최신 기능 안내 필요 — 축4 비중 높음</td></tr>
+            <tr><td><strong>R&D그룹</strong></td><td>피험자 아님</td><td>용어집·IT교안·로드맵 자료 공급</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="bank-link">
+      <div class="bl-text">
+        <strong>예시 문항 뱅크 전체 보기</strong>
+        40문항을 실제 출제 형식 그대로 확인할 수 있습니다.
+      </div>
+      <a class="bl-arrow" href="https://torder-question-bank.vercel.app/#dom-b" target="_blank" rel="noopener">↗</a>
+    </div>
+
+  </main>
+</div>
+
+<footer>
+  <span id="footer-date"></span>
+</footer>
+
+<script>
+  document.getElementById('footer-date').textContent = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+  const links = Array.from(document.querySelectorAll('#toc-list a'));
+  const sections = links.map(l => document.querySelector(l.getAttribute('href')));
+  const setActive = () => {
+    let idx = 0; const y = window.scrollY + 120;
+    sections.forEach((s, i) => { if (s && s.offsetTop <= y) idx = i; });
+    links.forEach((l, i) => l.classList.toggle('active', i === idx));
+  };
+  document.addEventListener('scroll', setActive, { passive: true });
+  window.addEventListener('load', setActive);
+</script>
+
+</body>
+</html>
